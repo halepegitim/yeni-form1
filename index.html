@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Halep Sınav Görevlendirme Belgesi Sorgulama</title>
+    <style>
+        :root {
+            --primary: #b91c1c;
+            --dark: #1e293b;
+            --border: #94a3b8;
+            --bg: #f1f5f9;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { margin: 0; padding: 15px; background: var(--bg); color: #0f172a; }
+        
+        .search-container {
+            max-width: 520px;
+            margin: 20px auto;
+            background: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+        .search-container h2 { margin-top: 0; color: var(--primary); font-size: 1.3rem; }
+        .search-container p { font-size: 0.9rem; color: #475569; margin-bottom: 18px; }
+        .input-group { display: flex; flex-direction: column; gap: 10px; position: relative; }
+        .field-label { text-align: left; font-weight: bold; font-size: 0.85rem; color: #334155; margin-bottom: -4px; }
+        input[type="text"], input[type="password"], select {
+            width: 100%;
+            padding: 13px 14px;
+            font-size: 16px;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            outline: none;
+            background: #fff;
+        }
+        input[type="text"]:focus, input[type="password"]:focus, select:focus { border-color: var(--primary); }
+        button {
+            padding: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #fff;
+            background: var(--primary);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        button:hover { background: #991b1b; }
+        .btn-print { background: #0f172a; margin-top: 15px; width: 100%; max-width: 800px; display: block; margin-left: auto; margin-right: auto; }
+        .btn-print:hover { background: #334155; }
+        .error-msg { color: #dc2626; font-weight: 600; margin-top: 12px; display: none; font-size: 0.9rem; }
+        .info-note { margin-top: 14px; font-size: 0.8rem; color: #64748b; background: #f8fafc; padding: 10px; border-radius: 6px; border: 1px dashed #cbd5e1; }
+
+        .admin-trigger { margin-top: 14px; font-size: 0.8rem; }
+        .admin-trigger a { color: #64748b; text-decoration: underline; cursor: pointer; }
+        .admin-trigger a:hover { color: var(--primary); }
+
+        #adminLoginBox {
+            display: none;
+            max-width: 400px;
+            margin: 15px auto;
+            background: #fff;
+            padding: 18px;
+            border-radius: 10px;
+            border: 2px solid #1e293b;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+
+        #adminPanel {
+            display: none;
+            max-width: 800px;
+            margin: 15px auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #1e293b;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+        }
+        .admin-header h3 { margin: 0; font-size: 1.05rem; color: #1e293b; }
+        .admin-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn-excel { background: #15803d; padding: 9px 14px; font-size: 0.85rem; }
+        .btn-excel:hover { background: #166534; }
+        .btn-clear { background: #64748b; padding: 9px 14px; font-size: 0.85rem; }
+        .btn-clear:hover { background: #475569; }
+        .btn-close { background: #dc2626; padding: 9px 14px; font-size: 0.85rem; }
+        .admin-table-wrap { overflow-x: auto; max-height: 360px; overflow-y: auto; }
+        .admin-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+        .admin-table th { background: #f1f5f9; border: 1px solid #cbd5e1; padding: 7px; text-align: left; position: sticky; top: 0; }
+        .admin-table td { border: 1px solid #cbd5e1; padding: 6px 7px; }
+
+        #document-wrapper { display: none; margin-top: 20px; }
+        .a4-page {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 22px;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .doc-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+        }
+        .logo-box {
+            font-weight: 900;
+            font-size: 1.35rem;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            padding: 5px 10px;
+            border-radius: 6px;
+            text-align: center;
+            line-height: 1.1;
+        }
+        .logo-box span { display: block; font-size: 0.62rem; font-weight: 600; color: #334155; }
+        .header-title { text-align: center; flex: 1; padding: 0 10px; }
+        .header-title h1 { margin: 0; font-size: 1.1rem; color: var(--primary); }
+        .header-title small { display: block; font-size: 0.72rem; color: #475569; margin-top: 2px; }
+        .exam-name {
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+            background: #fef2f2;
+            color: #991b1b;
+            padding: 5px;
+            border: 1px solid #fecaca;
+            margin-bottom: 12px;
+        }
+
+        .info-section { display: flex; gap: 15px; margin-bottom: 10px; flex-wrap: wrap; }
+        .photo-qr-col { width: 100px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+        .photo-placeholder {
+            width: 95px;
+            height: 115px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.68rem;
+            color: #64748b;
+            text-align: center;
+        }
+        .details-col { flex: 1; min-width: 260px; }
+        .info-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+        .info-table td { padding: 4px 6px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+        .info-table td.label { font-weight: bold; color: #334155; width: 130px; }
+        
+        .section-sub {
+            background: #e2e8f0;
+            font-weight: bold;
+            font-size: 0.78rem;
+            padding: 4px 8px;
+            margin: 8px 0 4px 0;
+            color: #1e293b;
+        }
+
+        .session-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+        }
+        .session-table th {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            padding: 5px 6px;
+            text-align: left;
+            color: #1e293b;
+            font-weight: bold;
+        }
+        .session-table td {
+            border: 1px solid #cbd5e1;
+            padding: 5px 6px;
+            color: #0f172a;
+        }
+        .badge-session {
+            display: inline-block;
+            background: #fee2e2;
+            color: #991b1b;
+            font-weight: bold;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+        }
+
+        .warning-banner {
+            border: 1.5px solid var(--primary);
+            background: #fff1f2;
+            color: #991b1b;
+            font-weight: bold;
+            text-align: center;
+            padding: 5px;
+            font-size: 0.8rem;
+            margin: 10px 0;
+        }
+
+        .rules-title { text-align: center; font-weight: bold; font-size: 0.82rem; text-decoration: underline; margin-bottom: 6px; }
+        .rules-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            font-size: 0.7rem;
+            line-height: 1.3;
+            color: #334155;
+            text-align: justify;
+        }
+        .rules-grid p { margin: 0 0 5px 0; }
+
+        .cut-line {
+            border-top: 2px dashed #64748b;
+            margin: 14px 0 10px 0;
+            position: relative;
+            text-align: center;
+        }
+        .cut-line span {
+            background: #fff;
+            padding: 0 10px;
+            font-size: 0.72rem;
+            color: #64748b;
+            position: relative;
+            top: -10px;
+        }
+        .badge-card {
+            width: 100%;
+            max-width: 420px;
+            border: 2px solid #000;
+            padding: 9px;
+            background: #fff;
+        }
+        .badge-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1.5px solid #000;
+            padding-bottom: 4px;
+            margin-bottom: 6px;
+        }
+        .badge-header strong { font-size: 0.78rem; color: var(--primary); }
+        .badge-role-code {
+            font-size: 1.15rem;
+            font-weight: 900;
+            border: 1.5px solid #000;
+            padding: 2px 6px;
+        }
+        .badge-body { display: flex; gap: 10px; align-items: center; }
+        .badge-photo {
+            width: 62px;
+            height: 78px;
+            border: 1px solid #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.62rem;
+            color: #64748b;
+            text-align: center;
+        }
+        .badge-info { font-size: 0.73rem; line-height: 1.4; flex: 1; }
+        .badge-footer {
+            margin-top: 5px;
+            padding-top: 3px;
+            border-top: 1px solid #cbd5e1;
+            font-size: 0.66rem;
+            font-weight: bold;
+            text-align: center;
+            color: var(--primary);
+        }
+
+
+        .session-tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
+        .tab-btn { background: #e2e8f0; color: #1e293b; padding: 8px 14px; font-size: 0.85rem; }
+        .tab-btn:hover { background: #cbd5e1; }
+        .tab-btn.active { background: #1e293b; color: #fff; }
+        .btn-copy { background: #0369a1; padding: 9px 14px; font-size: 0.85rem; }
+        .btn-copy:hover { background: #075985; }
+        .admin-stat { font-size: 0.8rem; color: #334155; margin-left: auto; }
+        .admin-table td.tc-cell { font-family: Consolas, monospace; letter-spacing: 0.5px; min-width: 105px; }
+        .admin-table tr.filled td.tc-cell { background: #dcfce7; font-weight: bold; }
+        .admin-table tr.empty-tc td.tc-cell { background: #fffbeb; }
+
+        @media (max-width: 600px) {
+            .rules-grid { grid-template-columns: 1fr; }
+            .a4-page { padding: 15px; }
+            .session-table { font-size: 0.72rem; }
+        }
+        @media print {
+            body { background: #fff; padding: 0; }
+            .search-container, .btn-print, #adminPanel, #adminLoginBox { display: none !important; }
+            #document-wrapper { display: block !important; margin: 0; }
+            .a4-page { box-shadow: none; border: none; padding: 0; max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="search-container">
+        <h2>Sınav Görevlendirme Belgesi</h2>
+        <p>Halep Sınav Merkezi görevinizi görüntülemek için bilgilerinizi giriniz.</p>
+        <div class="input-group">
+            <label for="searchInput" class="field-label">Adınız ve Soyadınız (Zorunlu)</label>
+            <input type="text" id="searchInput" name="gorevli_sorgu_alani" placeholder="Adınızı ve soyadınızı yazınız" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
+            
+            <label for="uyrukSecim" class="field-label">Uyruk Durumunuz (Zorunlu)</label>
+            <select id="uyrukSecim">
+                <option value="TC">T.C. Vatandaşıyım</option>
+                <option value="YABANCI">T.C. Vatandaşı Değilim (Suriye / Yabancı Uyruklu)</option>
+            </select>
+
+            <div id="kimlikAlani" style="display: flex; flex-direction: column; gap: 10px; margin-top: 2px;">
+                <div class="field-label" style="font-size: 0.95rem; color: #0f172a;">Kimlik Numarası</div>
+                <div id="kimlikAciklama" class="info-note" style="margin-top: 0; text-align: left;">Kimlik numaranızı yazınız: T.C. Kimlik Numaranız (11 haneli).</div>
+
+                <label for="tcInput1" class="field-label" id="kimlikLabel1">Kimlik Numaranız (1. Giriş - Zorunlu)</label>
+                <input type="text" id="tcInput1" placeholder="11 Haneli T.C. Kimlik Numarası" maxlength="11" inputmode="numeric" autocomplete="off">
+
+                <label for="tcInput2" class="field-label" id="kimlikLabel2">Kimlik Numaranız (Tekrar / Doğrulama)</label>
+                <input type="text" id="tcInput2" placeholder="Kimlik Numaranızı Tekrar Giriniz" maxlength="11" inputmode="numeric" autocomplete="off" onpaste="return false;">
+            </div>
+
+            <button type="button" id="searchBtn" style="margin-top: 6px;">Belgeyi Oluştur</button>
+        </div>
+        <div id="errorMsg" class="error-msg">Listede bu isimde bir görevli bulunamadı. Lütfen ad ve soyadınızı kontrol ediniz.</div>
+        <div class="info-note">
+            T.C. vatandaşı görevlilerimizin T.C. Kimlik Numaralarını, Suriye / yabancı uyruklu görevlilerimizin Geçici Kimlik Numaralarını iki kez girmeleri zorunludur.
+        </div>
+        <div class="admin-trigger">
+            <a id="openAdminBtn">Yönetici Paneli</a>
+        </div>
+    </div>
+
+    <div id="adminLoginBox">
+        <h4 style="margin: 0 0 10px 0; color: #1e293b;">Yönetici Girişi</h4>
+        <input type="password" id="adminPassInput" placeholder="Şifreyi Giriniz" style="margin-bottom: 10px; text-align: center;">
+        <div style="display: flex; gap: 8px; justify-content: center;">
+            <button type="button" id="confirmAdminPassBtn" style="padding: 8px 16px; font-size: 0.85rem; background: #1e293b;">Giriş Yap</button>
+            <button type="button" id="cancelAdminPassBtn" style="padding: 8px 16px; font-size: 0.85rem; background: #64748b;">İptal</button>
+        </div>
+        <div id="adminPassError" style="color: #dc2626; font-size: 0.8rem; margin-top: 8px; display: none;">Hatalı şifre!</div>
+    </div>
+
+    <div id="adminPanel">
+        <div class="admin-header">
+            <h3>Sorgu Durumu (Excel Sırasıyla)</h3>
+            <div class="admin-actions">
+                <button type="button" class="btn-clear" id="clearRecordsBtn">Cihaz Kayıtlarını Temizle</button>
+                <button type="button" class="btn-close" id="closeAdminBtn">Kapat</button>
+            </div>
+        </div>
+        <div class="session-tabs">
+            <button type="button" class="tab-btn active" id="tab1" data-oturum="1">1. Oturum</button>
+            <button type="button" class="tab-btn" id="tab2" data-oturum="2">2. Oturum</button>
+            <span class="admin-stat"><span id="filledCount">0</span> / <span id="totalCount">0</span> görevli bu cihazdan sorgulandı</span>
+        </div>
+        <p style="font-size: 0.78rem; color: #475569; margin: 0 0 10px 0;">
+            Güvenlik gereği T.C. Kimlik Numaraları bu sayfada saklanmaz ve gösterilmez; yalnızca Google E-Tablo'ya gönderilir. T.C. numaralarını E-Tablo'dan görüntüleyiniz. Bu tablo yalnızca bu cihazdan yapılan sorguların durumunu, Excel sırasıyla gösterir.
+        </p>
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Sıra No</th>
+                        <th>Görevlinin Adı-Soyadı</th>
+                        <th>Durum</th>
+                        <th>Sınav Görev Ünvanı</th>
+                        <th>Salon</th>
+                        <th>Sorgu Zamanı</th>
+                    </tr>
+                </thead>
+                <tbody id="adminTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="document-wrapper">
+        <button type="button" class="btn-print" onclick="window.print()">Belgeyi Yazdır / PDF Olarak Kaydet</button>
+        <br>
+        <div class="a4-page">
+            <div class="doc-header">
+                <div class="logo-box">MEB<span>ÖDSGM</span></div>
+                <div class="header-title">
+                    <h1>GÖREVLENDİRME BELGESİ</h1>
+                    <small>(Bu belgeyi görev yapacağınız binaya girerken yanınızda bulundurunuz.)</small>
+                </div>
+                <div style="font-size: 0.75rem; font-weight: bold; color: #475569;">16.12.2026</div>
+            </div>
+
+            <div class="exam-name">
+                AÇIK ÖĞRETİM KURUMLARI 2026-2027 EĞİTİM ÖĞRETİM YILI I. DÖNEM YAZILI SINAVI
+            </div>
+
+            <div class="info-section">
+                <div class="photo-qr-col">
+                    <div class="photo-placeholder">GÖREVLİ<br>FOTOĞRAFI</div>
+                </div>
+                <div class="details-col">
+                    <table class="info-table">
+                        <tr><td class="label">Adı, Soyadı</td><td>: <strong id="outAdSoyad"></strong></td></tr>
+                        <tr id="outTcRow" style="display:none;"><td class="label">Kimlik No</td><td>: <strong id="outTcNo"></strong></td></tr>
+                        <tr><td class="label">Sınav Merkezi</td><td>: SURİYE / HALEP</td></tr>
+                        <tr><td class="label">Bina Adı</td><td>: <strong>HALEP ÜNİVERSİTESİ EDEBİYAT FAKÜLTESİ</strong></td></tr>
+                        <tr><td class="label">Bina Adresi</td><td>: Halep Üniversitesi Kampüsü, Edebiyat Fakültesi Binası - Halep</td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="section-sub">OTURUM, GÖREV ÜNVANI VE SALON BİLGİLERİ (20 ARALIK 2026 PAZAR)</div>
+            <table class="session-table">
+                <thead>
+                    <tr>
+                        <th style="width: 95px;">Oturum</th>
+                        <th style="width: 110px;">Sınav Saati</th>
+                        <th style="width: 105px;">Hazır Bulunma</th>
+                        <th style="width: 155px;">Sınav Görev Ünvanı</th>
+                        <th>Görevli Olduğu Kat ve Salon</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="badge-session">1. OTURUM</span></td>
+                        <td><strong>10:00</strong> (120 dk.)</td>
+                        <td id="hazir1">En geç 08:45</td>
+                        <td><strong id="gorev1Out"></strong></td>
+                        <td><strong id="salon1Out"></strong></td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge-session">2. OTURUM</span></td>
+                        <td><strong>14:00</strong> (120 dk.)</td>
+                        <td id="hazir2">En geç 12:45</td>
+                        <td><strong id="gorev2Out"></strong></td>
+                        <td><strong id="salon2Out"></strong></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="warning-banner">
+                DİKKAT: Sınav binasına yasaklı araç ve gereçlerle (cep telefonu, saat, çanta, anahtarlık vb.) kesinlikle girilmeyecektir.
+            </div>
+
+            <div class="rules-title">SINAV GÖREVLİLERİNİN DİKKAT EDECEĞİ ÖNEMLİ HUSUSLAR</div>
+            <div class="rules-grid">
+                <div>
+                    <p><strong>1.</strong> Salon görevlileri, 1. oturum için en geç <strong>08:45'te</strong>, 2. oturum için en geç <strong>12:45'te</strong> sınav binasında hazır bulunacak ve karekodlarını okutacaktır.</p>
+                    <p><strong>2.</strong> Bina girişinde geçerli kimlik belgesi (T.C. Kimlik Kartı, Nüfus Cüzdanı, Pasaport veya Geçici Kimlik Belgesi) ve bu görevlendirme belgesi kontrol edilecektir.</p>
+                    <p><strong>3.</strong> Doktor raporu ile belirlenen cihazlar, alyans, anahtarlıksız basit anahtar, kâğıt para ve bandajı çıkarılmış şeffaf pet şişede su hariç; cep telefonu, saat, takı, elektronik cihaz, çanta ve cüzdanla binaya girilmesi yasaktır.</p>
+                </div>
+                <div>
+                    <p><strong>4.</strong> Görevliler, sınav süresince alınan yaka kartını görünür şekilde üzerlerinde bulundurmak zorundadır.</p>
+                    <p><strong>5.</strong> Sınavın ilk 15 dakikası içinde gelen adaylar sınava alınır (ek süre verilmez). İlk 30 dakika ve son 15 dakika içinde adayların salondan çıkmasına izin verilmez.</p>
+                    <p><strong>6.</strong> Salon görevlileri sınav süresince adaylarla veya kendi aralarında konuşmaz, kitap/gazete okumaz ve görev yerlerini terk etmez.</p>
+                </div>
+            </div>
+
+            <div class="cut-line"><span>Yaka Kartını Buradan Kesiniz</span></div>
+
+            <div class="badge-card">
+                <div class="badge-header">
+                    <div>
+                        <strong>T.C. MİLLÎ EĞİTİM BAKANLIĞI</strong><br>
+                        <span style="font-size: 0.68rem;">AÖK 2026-2027 I. Dönem Yazılı Sınavı (20.12.2026)</span><br>
+                        <strong style="color:#000; font-size:0.74rem;">SINAV GÖREVLİ KARTI</strong>
+                    </div>
+                    <div class="badge-role-code" id="cardKod">SB</div>
+                </div>
+                <div class="badge-body">
+                    <div class="badge-photo">FOTOĞRAF</div>
+                    <div class="badge-info">
+                        <strong>ADI SOYADI:</strong> <span id="cardAdSoyad"></span><br>
+                        <strong>1. OTURUM:</strong> <span id="cardOturum1"></span><br>
+                        <strong>2. OTURUM:</strong> <span id="cardOturum2"></span>
+                    </div>
+                </div>
+                <div class="badge-footer">
+                    Halep Üniversitesi Edebiyat Fakültesi &bull; Yakanızda takılı tutunuz.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const YONETICI_SIFRESI = "2026";
+        const SHEETS_URL = "https://script.google.com/macros/s/AKfycbz-6XvJx3jOYtPT-G5dg1leDIa7PjIt7FFR-3vFY9K2VKBbcocqFRqzIo9wXpCXUNam/exec";
+        const STORAGE_KEY = "halep_sinav_durum_kayitlari_v4";
+
+        const gorevliListesi = [
+            {
+                        "adSoyad": "MUSTAFA ONUR",
+                        "gorev1": "Bölge Sınav Yürütme Komisyonu Başkanı",
+                        "salon1": "",
+                        "gorev2": "Bölge Sınav Yürütme Komisyonu Başkanı",
+                        "salon2": "",
+                        "gorevKodu": "KB"
+            },
+            {
+                        "adSoyad": "MUSTAFA KARAA",
+                        "gorev1": "Bina Yöneticisi Yardımcısı",
+                        "salon1": "",
+                        "gorev2": "Bina Yöneticisi Yardımcısı",
+                        "salon2": "",
+                        "gorevKodu": "BYY"
+            },
+            {
+                        "adSoyad": "YUNUS ELMUHAMMED",
+                        "gorev1": "Bina Yöneticisi Yardımcısı",
+                        "salon1": "",
+                        "gorev2": "Bina Yöneticisi Yardımcısı",
+                        "salon2": "",
+                        "gorevKodu": "BYY"
+            },
+            {
+                        "adSoyad": "BEDR EDDİN MANLA ALDAKHİL",
+                        "gorev1": "Bina Yöneticisi Başkanı",
+                        "salon1": "",
+                        "gorev2": "Bina Yöneticisi Başkanı",
+                        "salon2": "",
+                        "gorevKodu": "BY"
+            },
+            {
+                        "adSoyad": "AHMAD YASİR ALİ AGHA",
+                        "gorev1": "Bölge Sınav Yürütme Komisyonu Üyesi",
+                        "salon1": "",
+                        "gorev2": "Bölge Sınav Yürütme Komisyonu Üyesi",
+                        "salon2": "",
+                        "gorevKodu": "KÜ"
+            },
+            {
+                        "adSoyad": "MUHAMMED SAVAF",
+                        "gorev1": "Bölge Sınav Yürütme Komisyonu Üyesi",
+                        "salon1": "",
+                        "gorev2": "Bölge Sınav Yürütme Komisyonu Üyesi",
+                        "salon2": "",
+                        "gorevKodu": "KÜ"
+            },
+            {
+                        "adSoyad": "MUSTAFA ÜNVERDİ",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 1,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 1,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "ZINAP ABDULHALIM",
+                        "gorev1": "Gözetmen",
+                        "salon1": 1,
+                        "gorev2": "Gözetmen",
+                        "salon2": 1,
+                        "gorevKodu": "GZ"
+            },
+            {
+                        "adSoyad": "İBRAHİM ARSLAN",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 2,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 2,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "VAIL CASIM",
+                        "gorev1": "Gözetmen",
+                        "salon1": 2,
+                        "gorev2": "Gözetmen",
+                        "salon2": 2,
+                        "gorevKodu": "GZ"
+            },
+            {
+                        "adSoyad": "HUDA ALABSİ",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 3,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 3,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "SALAH ALDDIN ALJASEM",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 4,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 4,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "MAHMUD NEFİSE",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 5,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 5,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "NADİN DIHNA",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 6,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 6,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "AHMET HALİLOĞLU",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 7,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 7,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "ALAADDİN DİYAB",
+                        "gorev1": "Gözetmen",
+                        "salon1": 7,
+                        "gorev2": "Gözetmen",
+                        "salon2": 7,
+                        "gorevKodu": "GZ"
+            },
+            {
+                        "adSoyad": "ÖMER HARAKİ",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 8,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 8,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "MUSTAFA NAHIRCI",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 9,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 9,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "CEMAL ZENKAH",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 10,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 10,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "SONAY ŞİBLİ",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 11,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 11,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "BEYEN HAMDEN",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 12,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 12,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "MOHAMMAD ŞEFİ ALCASEM",
+                        "gorev1": "Gözetmen",
+                        "salon1": 12,
+                        "gorev2": "Gözetmen",
+                        "salon2": 12,
+                        "gorevKodu": "GZ"
+            },
+            {
+                        "adSoyad": "NESRİN SEEF",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 13,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 13,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "YASSER ALHUSIEN",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 14,
+                        "gorev2": "Gözetmen",
+                        "salon2": 14,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "MAHMOUD BAKDASH",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 15,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 15,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "RANİA ELMUSTAFA",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 16,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 16,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "NASIR ALPARSLAN",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 17,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 17,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "ABDULRAHMAN DERVİŞ",
+                        "gorev1": "Gözetmen",
+                        "salon1": 17,
+                        "gorev2": "Gözetmen",
+                        "salon2": 17,
+                        "gorevKodu": "GZ"
+            },
+            {
+                        "adSoyad": "IYAD ALHAMADEH",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 18,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 18,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "SUAD MUVAKİT",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 19,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 19,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "İSMAİL BUAK",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 20,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 20,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "MOHAMMAD ALSOLAIMAN",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 21,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 21,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "MONA SUİLMİ",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 22,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 22,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "EMCED ELBAZO",
+                        "gorev1": "Gözetmen",
+                        "salon1": 22,
+                        "gorev2": "Gözetmen",
+                        "salon2": 22,
+                        "gorevKodu": "GZ"
+            },
+            {
+                        "adSoyad": "AHMED HATİP",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 23,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 23,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "İMEN ELAHMED",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 24,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 24,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "HİBE HACALI",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 25,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 25,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "ABDO HAMADA",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 26,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 26,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "AHMET ONUR",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 27,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 27,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "DAVOD ALARAJ",
+                        "gorev1": "Gözetmen",
+                        "salon1": 27,
+                        "gorev2": "Gözetmen",
+                        "salon2": 27,
+                        "gorevKodu": "GZ"
+            },
+            {
+                        "adSoyad": "KHALED JAMMO",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 28,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 28,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "AKİF AHMET",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 29,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 29,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "RAYAN HATİP",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 30,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 30,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "EIMAN ALHOSIN ALAWAD",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 31,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 31,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "HANY ALDAHER",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 32,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 32,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "BİLAL ELBEZO",
+                        "gorev1": "Gözetmen",
+                        "salon1": 32,
+                        "gorev2": "Gözetmen",
+                        "salon2": 32,
+                        "gorevKodu": "GZ"
+            },
+            {
+                        "adSoyad": "BELAL KHALİFA",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 33,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 33,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "ALAA ABDULHAY",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 34,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 34,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "FATİNE ELİSSA",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 35,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 35,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "SABAH AFRAM",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 36,
+                        "gorev2": "Gözetmen",
+                        "salon2": 37,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "MEHMET TÜRKMEN",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 37,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 37,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "FEHİM HABERLİ",
+                        "gorev1": "Gözetmen",
+                        "salon1": 37,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 36,
+                        "gorevKodu": "GZ"
+            },
+            {
+                        "adSoyad": "MUHAMMED NUR HAMDEN",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 38,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 38,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "YARA AAD ANIS",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 39,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 39,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "ZEKERİYA GÜL",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 40,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 40,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "MOHAMED ANIS",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 41,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 41,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "SALEH ALMACHI",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 42,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 42,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "MUJAHED SULIAMN",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 43,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 43,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "MOHAMED ALOTHMAN",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 44,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 44,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "BÜŞRA AYDIN",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 45,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 45,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "ALAN FARHAN",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 46,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 46,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "İMAN KADOUR ALNAJAR",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 47,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 47,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "HİCHAM ABDULWAHAB",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 48,
+                        "gorev2": "Gözetmen",
+                        "salon2": 48,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "MOHAMAD NABI ABDO",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 49,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 49,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "HUSAM KARA",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 50,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 50,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "RAMA KELZI SAWAS",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 51,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 51,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "OSMAN KHAN SULAİMAN",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 52,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 52,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "YAHYE MNLE",
+                        "gorev1": "Gözetmen",
+                        "salon1": 52,
+                        "gorev2": "Gözetmen",
+                        "salon2": 52,
+                        "gorevKodu": "GZ"
+            },
+            {
+                        "adSoyad": "ZAHER ZAYEGH",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 53,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 53,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "MUHAMMED KARA",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 54,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 54,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "MUSTAFA ALOBIDAN",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 55,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 55,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "İSKENDER KORKMAZ",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 56,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 56,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "AMİRA ZAYEG",
+                        "gorev1": "Gözetmen",
+                        "salon1": 56,
+                        "gorev2": "Gözetmen",
+                        "salon2": 56,
+                        "gorevKodu": "GZ"
+            },
+            {
+                        "adSoyad": "ABDULAZİZ İSA",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 57,
+                        "gorev2": "Gözetmen",
+                        "salon2": 3,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "ADİL ÖZTEKİN",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 58,
+                        "gorev2": "Gözetmen",
+                        "salon2": 8,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "YASİN AYDIN",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 59,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 14,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "FADI ALSHUAIB",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 60,
+                        "gorev2": "Gözetmen",
+                        "salon2": 18,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "MAHY EDDIN ALAHMAD",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 61,
+                        "gorev2": "Gözetmen",
+                        "salon2": 23,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "RASEM IBESH",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 62,
+                        "gorev2": "Gözetmen",
+                        "salon2": 28,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "İBRAHİM ELDİBO",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 63,
+                        "gorev2": "Gözetmen",
+                        "salon2": 33,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "MUSTAFA NEBHEN",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 64,
+                        "gorev2": "Gözetmen",
+                        "salon2": 53,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "MOUSTAFA ALSHAWİ",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 65,
+                        "gorev2": "Gözetmen",
+                        "salon2": 38,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "SALİH MUVAKİT",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 66,
+                        "gorev2": "Gözetmen",
+                        "salon2": 39,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "BAHATTİN CEMİLOĞLU",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 67,
+                        "gorev2": "Gözetmen",
+                        "salon2": 40,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "DOĞAN USLU",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 68,
+                        "gorev2": "Gözetmen",
+                        "salon2": 41,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "NUMAN FIRTINA",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 69,
+                        "gorev2": "Salon Başkanı",
+                        "salon2": 48,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "SAAD EDDIN ALISSAALSHVIKH",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 70,
+                        "gorev2": "Gözetmen",
+                        "salon2": 42,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "MUHAMMED SAİT MECİDOĞLU",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 71,
+                        "gorev2": "Gözetmen",
+                        "salon2": 43,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "MOHAMMED HMAM",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 72,
+                        "gorev2": "Gözetmen",
+                        "salon2": 44,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "MUHAMMED RAŞİDELÖMER",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 73,
+                        "gorev2": "Gözetmen",
+                        "salon2": 45,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "ALI ALOMAR ALBAKLI",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 74,
+                        "gorev2": "Gözetmen",
+                        "salon2": 46,
+                        "gorevKodu": "SB"
+            },
+            {
+                        "adSoyad": "OSAMA ZUAİTER",
+                        "gorev1": "Salon Başkanı",
+                        "salon1": 75,
+                        "gorev2": "Gözetmen",
+                        "salon2": 47,
+                        "gorevKodu": "SB"
+            }
+];
+
+        // ---- Excel dosyalarındaki sıra (1_oturum / 2_oturum). T.C. numaraları bilinçli olarak YOKTUR. ----
+        const excelSirasi = {
+            1: [
+            {sira:1, ad:"MUSTAFA ONUR", gorev:"Bölge Sınav Yürütme Komisyonu Başkanı", salon:null},
+            {sira:2, ad:"MUSTAFA KARAA", gorev:"Bina Yöneticisi Yardımcısı", salon:null},
+            {sira:3, ad:"YUNUS ELMUHAMMED", gorev:"Bina Yöneticisi Yardımcısı", salon:null},
+            {sira:4, ad:"BEDR EDDİN MANLA ALDAKHİL", gorev:"Bina Yöneticisi Başkanı", salon:null},
+            {sira:5, ad:"AHMAD YASİR ALİ AGHA", gorev:"Bölge Sınav Yürütme Komisyonu Üyesi", salon:null},
+            {sira:6, ad:"MUHAMMED SAVAF", gorev:"Bölge Sınav Yürütme Komisyonu Üyesi", salon:null},
+            {sira:7, ad:"MUSTAFA ÜNVERDİ", gorev:"Salon Başkanı", salon:1},
+            {sira:8, ad:"ZINAP ABDULHALIM", gorev:"Gözetmen", salon:1},
+            {sira:9, ad:"İBRAHİM ARSLAN", gorev:"Salon Başkanı", salon:2},
+            {sira:10, ad:"VAIL CASIM", gorev:"Gözetmen", salon:2},
+            {sira:11, ad:"HUDA ALABSİ", gorev:"Salon Başkanı", salon:3},
+            {sira:12, ad:"SALAH ALDDIN ALJASEM", gorev:"Salon Başkanı", salon:4},
+            {sira:13, ad:"MAHMUD NEFİSE", gorev:"Salon Başkanı", salon:5},
+            {sira:14, ad:"NADİN DIHNA", gorev:"Salon Başkanı", salon:6},
+            {sira:15, ad:"AHMET HALİLOĞLU", gorev:"Salon Başkanı", salon:7},
+            {sira:16, ad:"ALAADDİN DİYAB", gorev:"Gözetmen", salon:7},
+            {sira:17, ad:"ÖMER HARAKİ", gorev:"Salon Başkanı", salon:8},
+            {sira:18, ad:"MUSTAFA NAHIRCI", gorev:"Salon Başkanı", salon:9},
+            {sira:19, ad:"CEMAL ZENKAH", gorev:"Salon Başkanı", salon:10},
+            {sira:20, ad:"SONAY ŞİBLİ", gorev:"Salon Başkanı", salon:11},
+            {sira:21, ad:"BEYEN HAMDEN", gorev:"Salon Başkanı", salon:12},
+            {sira:22, ad:"MOHAMMAD ŞEFİ ALCASEM", gorev:"Gözetmen", salon:12},
+            {sira:23, ad:"NESRİN SEEF", gorev:"Salon Başkanı", salon:13},
+            {sira:24, ad:"YASSER ALHUSIEN", gorev:"Salon Başkanı", salon:14},
+            {sira:25, ad:"MAHMOUD BAKDASH", gorev:"Salon Başkanı", salon:15},
+            {sira:26, ad:"RANİA ELMUSTAFA", gorev:"Salon Başkanı", salon:16},
+            {sira:27, ad:"NASIR ALPARSLAN", gorev:"Salon Başkanı", salon:17},
+            {sira:28, ad:"ABDULRAHMAN DERVİŞ", gorev:"Gözetmen", salon:17},
+            {sira:29, ad:"IYAD ALHAMADEH", gorev:"Salon Başkanı", salon:18},
+            {sira:30, ad:"SUAD MUVAKİT", gorev:"Salon Başkanı", salon:19},
+            {sira:31, ad:"İSMAİL BUAK", gorev:"Salon Başkanı", salon:20},
+            {sira:32, ad:"MOHAMMAD ALSOLAIMAN", gorev:"Salon Başkanı", salon:21},
+            {sira:33, ad:"MONA SUİLMİ", gorev:"Salon Başkanı", salon:22},
+            {sira:34, ad:"EMCED ELBAZO", gorev:"Gözetmen", salon:22},
+            {sira:35, ad:"AHMED HATİP", gorev:"Salon Başkanı", salon:23},
+            {sira:36, ad:"İMEN ELAHMED", gorev:"Salon Başkanı", salon:24},
+            {sira:37, ad:"HİBE HACALI", gorev:"Salon Başkanı", salon:25},
+            {sira:38, ad:"ABDO HAMADA", gorev:"Salon Başkanı", salon:26},
+            {sira:39, ad:"AHMET ONUR", gorev:"Salon Başkanı", salon:27},
+            {sira:40, ad:"DAVOD ALARAJ", gorev:"Gözetmen", salon:27},
+            {sira:41, ad:"KHALED JAMMO", gorev:"Salon Başkanı", salon:28},
+            {sira:42, ad:"AKİF AHMET", gorev:"Salon Başkanı", salon:29},
+            {sira:43, ad:"RAYAN HATİP", gorev:"Salon Başkanı", salon:30},
+            {sira:44, ad:"EIMAN ALHOSIN ALAWAD", gorev:"Salon Başkanı", salon:31},
+            {sira:45, ad:"HANY ALDAHER", gorev:"Salon Başkanı", salon:32},
+            {sira:46, ad:"BİLAL ELBEZO", gorev:"Gözetmen", salon:32},
+            {sira:47, ad:"BELAL KHALİFA", gorev:"Salon Başkanı", salon:33},
+            {sira:48, ad:"ALAA ABDULHAY", gorev:"Salon Başkanı", salon:34},
+            {sira:49, ad:"FATİNE ELİSSA", gorev:"Salon Başkanı", salon:35},
+            {sira:50, ad:"SABAH AFRAM", gorev:"Salon Başkanı", salon:36},
+            {sira:51, ad:"MEHMET TÜRKMEN", gorev:"Salon Başkanı", salon:37},
+            {sira:52, ad:"FEHİM HABERLİ", gorev:"Gözetmen", salon:37},
+            {sira:53, ad:"MUHAMMED NUR HAMDEN", gorev:"Salon Başkanı", salon:38},
+            {sira:54, ad:"YARA AAD ANIS", gorev:"Salon Başkanı", salon:39},
+            {sira:55, ad:"ZEKERİYA GÜL", gorev:"Salon Başkanı", salon:40},
+            {sira:56, ad:"MOHAMED ANIS", gorev:"Salon Başkanı", salon:41},
+            {sira:57, ad:"SALEH ALMACHI", gorev:"Salon Başkanı", salon:42},
+            {sira:58, ad:"MUJAHED SULIAMN", gorev:"Salon Başkanı", salon:43},
+            {sira:59, ad:"MOHAMED ALOTHMAN", gorev:"Salon Başkanı", salon:44},
+            {sira:60, ad:"BÜŞRA AYDIN", gorev:"Salon Başkanı", salon:45},
+            {sira:61, ad:"ALAN FARHAN", gorev:"Salon Başkanı", salon:46},
+            {sira:62, ad:"İMAN KADOUR ALNAJAR", gorev:"Salon Başkanı", salon:47},
+            {sira:63, ad:"HİCHAM ABDULWAHAB", gorev:"Salon Başkanı", salon:48},
+            {sira:66, ad:"MOHAMAD NABI ABDO", gorev:"Salon Başkanı", salon:49},
+            {sira:67, ad:"HUSAM KARA", gorev:"Salon Başkanı", salon:50},
+            {sira:68, ad:"RAMA KELZI SAWAS", gorev:"Salon Başkanı", salon:51},
+            {sira:64, ad:"OSMAN KHAN SULAİMAN", gorev:"Salon Başkanı", salon:52},
+            {sira:65, ad:"YAHYE MNLE", gorev:"Gözetmen", salon:52},
+            {sira:69, ad:"ZAHER ZAYEGH", gorev:"Salon Başkanı", salon:53},
+            {sira:70, ad:"MUHAMMED KARA", gorev:"Salon Başkanı", salon:54},
+            {sira:73, ad:"MUSTAFA ALOBIDAN", gorev:"Salon Başkanı", salon:55},
+            {sira:71, ad:"İSKENDER KORKMAZ", gorev:"Salon Başkanı", salon:56},
+            {sira:72, ad:"AMİRA ZAYEG", gorev:"Gözetmen", salon:56},
+            {sira:74, ad:"Abdulaziz İSA", gorev:"Salon Başkanı", salon:57},
+            {sira:75, ad:"ADİL ÖZTEKİN", gorev:"Salon Başkanı", salon:58},
+            {sira:76, ad:"YASİN AYDIN", gorev:"Salon Başkanı", salon:59},
+            {sira:77, ad:"FADI ALSHUAIB", gorev:"Salon Başkanı", salon:60},
+            {sira:78, ad:"MAHY EDDIN ALAHMAD", gorev:"Salon Başkanı", salon:61},
+            {sira:79, ad:"RASEM IBESH", gorev:"Salon Başkanı", salon:62},
+            {sira:80, ad:"İBRAHİM ELDİBO", gorev:"Salon Başkanı", salon:63},
+            {sira:81, ad:"MUSTAFA NEBHEN", gorev:"Salon Başkanı", salon:64},
+            {sira:82, ad:"MOUSTAFA ALSHAWİ", gorev:"Salon Başkanı", salon:65},
+            {sira:83, ad:"SALİH MUVAKİT", gorev:"Salon Başkanı", salon:66},
+            {sira:84, ad:"BAHATTİN CEMİLOĞLU", gorev:"Salon Başkanı", salon:67},
+            {sira:85, ad:"DOĞAN USLU", gorev:"Salon Başkanı", salon:68},
+            {sira:86, ad:"NUMAN FIRTINA", gorev:"Salon Başkanı", salon:69},
+            {sira:87, ad:"SAAD EDDIN ALISSAALSHVIKH", gorev:"Salon Başkanı", salon:70},
+            {sira:88, ad:"MUHAMMED SAİT MECİDOĞLU", gorev:"Salon Başkanı", salon:71},
+            {sira:89, ad:"MOHAMMED HMAM", gorev:"Salon Başkanı", salon:72},
+            {sira:90, ad:"MUHAMMED RAŞİDELÖMER", gorev:"Salon Başkanı", salon:73},
+            {sira:91, ad:"ALI ALOMAR ALBAKLI", gorev:"Salon Başkanı", salon:74},
+            {sira:92, ad:"OSAMA ZUAİTER", gorev:"Salon Başkanı", salon:75}
+            ],
+            2: [
+            {sira:1, ad:"MUSTAFA ONUR", gorev:"Bölge Sınav Yürütme Komisyonu Başkanı", salon:null},
+            {sira:2, ad:"MUSTAFA KARAA", gorev:"Bina Yöneticisi Yardımcısı", salon:null},
+            {sira:3, ad:"YUNUS ELMUHAMMED", gorev:"Bina Yöneticisi Yardımcısı", salon:null},
+            {sira:4, ad:"BEDR EDDİN MANLA ALDAKHİL", gorev:"Bina Yöneticisi Başkanı", salon:null},
+            {sira:5, ad:"AHMAD YASİR ALİ AGHA", gorev:"Bölge Sınav Yürütme Komisyonu Üyesi", salon:null},
+            {sira:6, ad:"MUHAMMED SAVAF", gorev:"Bölge Sınav Yürütme Komisyonu Üyesi", salon:null},
+            {sira:7, ad:"MUSTAFA ÜNVERDİ", gorev:"Salon Başkanı", salon:1},
+            {sira:8, ad:"ZINAP ABDULHALIM", gorev:"Gözetmen", salon:1},
+            {sira:9, ad:"İBRAHİM ARSLAN", gorev:"Salon Başkanı", salon:2},
+            {sira:10, ad:"VAIL CASIM", gorev:"Gözetmen", salon:2},
+            {sira:11, ad:"HUDA ALABSİ", gorev:"Salon Başkanı", salon:3},
+            {sira:12, ad:"ABDULAZİZ İSA", gorev:"Gözetmen", salon:3},
+            {sira:13, ad:"SALAH ALDDIN ALJASEM", gorev:"Salon Başkanı", salon:4},
+            {sira:14, ad:"MAHMUD NEFİSE", gorev:"Salon Başkanı", salon:5},
+            {sira:15, ad:"NADİN DIHNA", gorev:"Salon Başkanı", salon:6},
+            {sira:16, ad:"AHMET HALİLOĞLU", gorev:"Salon Başkanı", salon:7},
+            {sira:17, ad:"ALAADDİN DİYAB", gorev:"Gözetmen", salon:7},
+            {sira:18, ad:"ÖMER HARAKİ", gorev:"Salon Başkanı", salon:8},
+            {sira:19, ad:"ADİL ÖZTEKİN", gorev:"Gözetmen", salon:8},
+            {sira:20, ad:"MUSTAFA NAHIRCI", gorev:"Salon Başkanı", salon:9},
+            {sira:21, ad:"CEMAL ZENKAH", gorev:"Salon Başkanı", salon:10},
+            {sira:22, ad:"SONAY ŞİBLİ", gorev:"Salon Başkanı", salon:11},
+            {sira:23, ad:"BEYEN HAMDEN", gorev:"Salon Başkanı", salon:12},
+            {sira:24, ad:"MOHAMMAD ŞEFİ ALCASEM", gorev:"Gözetmen", salon:12},
+            {sira:25, ad:"NESRİN SEEF", gorev:"Salon Başkanı", salon:13},
+            {sira:26, ad:"YASİN AYDIN", gorev:"Salon Başkanı", salon:14},
+            {sira:27, ad:"YASSER ALHUSIEN", gorev:"Gözetmen", salon:14},
+            {sira:28, ad:"MAHMOUD BAKDASH", gorev:"Salon Başkanı", salon:15},
+            {sira:29, ad:"RANİA ELMUSTAFA", gorev:"Salon Başkanı", salon:16},
+            {sira:30, ad:"NASIR ALPARSLAN", gorev:"Salon Başkanı", salon:17},
+            {sira:31, ad:"ABDULRAHMAN DERVİŞ", gorev:"Gözetmen", salon:17},
+            {sira:32, ad:"IYAD ALHAMADEH", gorev:"Salon Başkanı", salon:18},
+            {sira:33, ad:"FADI ALSHUAIB", gorev:"Gözetmen", salon:18},
+            {sira:34, ad:"SUAD MUVAKİT", gorev:"Salon Başkanı", salon:19},
+            {sira:35, ad:"İSMAİL BUAK", gorev:"Salon Başkanı", salon:20},
+            {sira:36, ad:"MOHAMMAD ALSOLAIMAN", gorev:"Salon Başkanı", salon:21},
+            {sira:37, ad:"MONA SUİLMİ", gorev:"Salon Başkanı", salon:22},
+            {sira:38, ad:"EMCED ELBAZO", gorev:"Gözetmen", salon:22},
+            {sira:39, ad:"AHMED HATİP", gorev:"Salon Başkanı", salon:23},
+            {sira:40, ad:"MAHY EDDIN ALAHMAD", gorev:"Gözetmen", salon:23},
+            {sira:41, ad:"İMEN ELAHMED", gorev:"Salon Başkanı", salon:24},
+            {sira:42, ad:"HİBE HACALI", gorev:"Salon Başkanı", salon:25},
+            {sira:43, ad:"ABDO HAMADA", gorev:"Salon Başkanı", salon:26},
+            {sira:44, ad:"AHMET ONUR", gorev:"Salon Başkanı", salon:27},
+            {sira:45, ad:"DAVOD ALARAJ", gorev:"Gözetmen", salon:27},
+            {sira:46, ad:"KHALED JAMMO", gorev:"Salon Başkanı", salon:28},
+            {sira:47, ad:"RASEM IBESH", gorev:"Gözetmen", salon:28},
+            {sira:48, ad:"AKİF AHMET", gorev:"Salon Başkanı", salon:29},
+            {sira:49, ad:"RAYAN HATİP", gorev:"Salon Başkanı", salon:30},
+            {sira:50, ad:"EIMAN ALHOSIN ALAWAD", gorev:"Salon Başkanı", salon:31},
+            {sira:51, ad:"HANY ALDAHER", gorev:"Salon Başkanı", salon:32},
+            {sira:52, ad:"BİLAL ELBEZO", gorev:"Gözetmen", salon:32},
+            {sira:53, ad:"BELAL KHALİFA", gorev:"Salon Başkanı", salon:33},
+            {sira:54, ad:"İBRAHİM ELDİBO", gorev:"Gözetmen", salon:33},
+            {sira:55, ad:"ALAA ABDULHAY", gorev:"Salon Başkanı", salon:34},
+            {sira:56, ad:"FATİNE ELİSSA", gorev:"Salon Başkanı", salon:35},
+            {sira:57, ad:"FEHİM HABERLİ", gorev:"Salon Başkanı", salon:36},
+            {sira:58, ad:"MEHMET TÜRKMEN", gorev:"Salon Başkanı", salon:37},
+            {sira:59, ad:"SABAH AFRAM", gorev:"Gözetmen", salon:37},
+            {sira:60, ad:"MUHAMMED NUR HAMDEN", gorev:"Salon Başkanı", salon:38},
+            {sira:61, ad:"MOUSTAFA ALSHAWİ", gorev:"Gözetmen", salon:38},
+            {sira:62, ad:"YARA AAD ANIS", gorev:"Salon Başkanı", salon:39},
+            {sira:63, ad:"SALİH MUVAKİT", gorev:"Gözetmen", salon:39},
+            {sira:64, ad:"ZEKERİYA GÜL", gorev:"Salon Başkanı", salon:40},
+            {sira:65, ad:"BAHATTİN CEMİLOĞLU", gorev:"Gözetmen", salon:40},
+            {sira:66, ad:"MOHAMED ANIS", gorev:"Salon Başkanı", salon:41},
+            {sira:67, ad:"DOĞAN USLU", gorev:"Gözetmen", salon:41},
+            {sira:68, ad:"SALEH ALMACHI", gorev:"Salon Başkanı", salon:42},
+            {sira:69, ad:"SAAD EDDIN ALISSAALSHVIKH", gorev:"Gözetmen", salon:42},
+            {sira:70, ad:"MUJAHED SULIAMN", gorev:"Salon Başkanı", salon:43},
+            {sira:71, ad:"MUHAMMED SAİT MECİDOĞLU", gorev:"Gözetmen", salon:43},
+            {sira:72, ad:"MOHAMED ALOTHMAN", gorev:"Salon Başkanı", salon:44},
+            {sira:73, ad:"MOHAMMED HMAM", gorev:"Gözetmen", salon:44},
+            {sira:74, ad:"BÜŞRA AYDIN", gorev:"Salon Başkanı", salon:45},
+            {sira:75, ad:"MUHAMMED RAŞİDELÖMER", gorev:"Gözetmen", salon:45},
+            {sira:76, ad:"ALAN FARHAN", gorev:"Salon Başkanı", salon:46},
+            {sira:77, ad:"ALI ALOMAR ALBAKLI", gorev:"Gözetmen", salon:46},
+            {sira:78, ad:"İMAN KADOUR ALNAJAR", gorev:"Salon Başkanı", salon:47},
+            {sira:79, ad:"OSAMA ZUAİTER", gorev:"Gözetmen", salon:47},
+            {sira:80, ad:"NUMAN FIRTINA", gorev:"Salon Başkanı", salon:48},
+            {sira:81, ad:"HİCHAM ABDULWAHAB", gorev:"Gözetmen", salon:48},
+            {sira:82, ad:"MOHAMAD NABI ABDO", gorev:"Salon Başkanı", salon:49},
+            {sira:83, ad:"HUSAM KARA", gorev:"Salon Başkanı", salon:50},
+            {sira:84, ad:"RAMA KELZI SAWAS", gorev:"Salon Başkanı", salon:51},
+            {sira:85, ad:"OSMAN KHAN SULAİMAN", gorev:"Salon Başkanı", salon:52},
+            {sira:86, ad:"YAHYE MNLE", gorev:"Gözetmen", salon:52},
+            {sira:87, ad:"ZAHER ZAYEGH", gorev:"Salon Başkanı", salon:53},
+            {sira:88, ad:"MUSTAFA NEBHEN", gorev:"Gözetmen", salon:53},
+            {sira:89, ad:"MUHAMMED KARA", gorev:"Salon Başkanı", salon:54},
+            {sira:90, ad:"MUSTAFA ALOBIDAN", gorev:"Salon Başkanı", salon:55},
+            {sira:91, ad:"İSKENDER KORKMAZ", gorev:"Salon Başkanı", salon:56},
+            {sira:92, ad:"AMİRA ZAYEG", gorev:"Gözetmen", salon:56}
+            ]
+        };
+
+        document.getElementById("uyrukSecim").addEventListener("change", function() {
+            const isTC = this.value === "TC";
+            document.getElementById("kimlikAciklama").textContent = isTC
+                ? "Kimlik numaranızı yazınız: T.C. Kimlik Numaranız (11 haneli)."
+                : "Kimlik numaranızı yazınız: Geçici Kimlik Numaranız (11 haneli).";
+            document.getElementById("tcInput1").placeholder = isTC ? "11 Haneli T.C. Kimlik Numarası" : "11 Haneli Geçici Kimlik Numarası";
+            document.getElementById("errorMsg").style.display = "none";
+        });
+
+        ["tcInput1", "tcInput2"].forEach(function(id) {
+            document.getElementById(id).addEventListener("input", function() {
+                this.value = this.value.replace(/[^0-9]/g, '');
+            });
+        });
+
+        function formatSalonKonum(salonDegeri, gorevUnvani) {
+            if (typeof salonDegeri === "number") {
+                const noStr = String(salonDegeri).padStart(2, '0');
+                if (salonDegeri >= 1 && salonDegeri <= 47) {
+                    return "Zemin Kat - Salon No: " + noStr;
+                } else if (salonDegeri >= 48 && salonDegeri <= 75) {
+                    return "1. Kat - Salon No: " + noStr;
+                }
+                return "Salon No: " + noStr;
+            }
+            if (gorevUnvani && gorevUnvani.includes("Komisyonu")) {
+                return "Zemin Kat - Bölge Sınav Yürütme Komisyonu Odası";
+            }
+            if (gorevUnvani && gorevUnvani.includes("Bina Yöneticisi")) {
+                return "Zemin Kat - Bina Sınav Komisyonu Odası";
+            }
+            return salonDegeri || "-";
+        }
+
+        function normalizeName(str) {
+            return str.trim()
+                .replace(/i/g, 'İ')
+                .replace(/ı/g, 'I')
+                .toUpperCase()
+                .replace(/\s+/g, ' ');
+        }
+
+      function isValidTC(tc) {
+    return /^[1-9][0-9]{10}$/.test(tc);
+}
+
+
+        // ---- Cihaz kayıtları: yalnızca sorgu durumu/zamanı. T.C. numarası ASLA burada saklanmaz. ----
+        // Önceki sürümlerde saklanmış olabilecek yerel T.C. verilerini siler.
+        try {
+            localStorage.removeItem("halep_sinav_tc_kayitlari_v2");
+            localStorage.removeItem("halep_sinav_tc_kayitlari_v3");
+        } catch (e) {}
+
+        function getRecords() {
+            try {
+                const obj = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+                return (obj && typeof obj === "object" && !Array.isArray(obj)) ? obj : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveRecord(kisi, tcGonderildi) {
+            const rec = getRecords();
+            rec[normalizeName(kisi.adSoyad)] = {
+                durum: tcGonderildi ? "E-Tabloya gönderildi" : "Belge alındı",
+                zaman: new Date().toLocaleString("tr-TR")
+            };
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(rec)); } catch (e) {}
+            renderAdminTable();
+        }
+
+        let aktifOturum = 1;
+
+        function renderAdminTable() {
+            const rec = getRecords();
+            const rows = excelSirasi[aktifOturum];
+            const tbody = document.getElementById("adminTableBody");
+            tbody.innerHTML = "";
+            let dolu = 0;
+
+            rows.forEach(function(row) {
+                const r = rec[normalizeName(row.ad)];
+                if (r) dolu++;
+                const tr = document.createElement("tr");
+                tr.className = r ? "filled" : "empty-tc";
+                [row.sira, row.ad, r ? r.durum : "", row.gorev, row.salon === null ? "" : row.salon, r ? r.zaman : ""].forEach(function(val, idx) {
+                    const td = document.createElement("td");
+                    td.textContent = val;
+                    if (idx === 1) td.style.fontWeight = "bold";
+                    tr.appendChild(td);
+                });
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById("filledCount").textContent = dolu;
+            document.getElementById("totalCount").textContent = rows.length;
+            document.getElementById("tab1").classList.toggle("active", aktifOturum === 1);
+            document.getElementById("tab2").classList.toggle("active", aktifOturum === 2);
+        }
+
+        async function sheetsGonder(ad, tc, uyruk) {
+            try {
+                const ctrl = new AbortController();
+                const t = setTimeout(function() { ctrl.abort(); }, 30000);
+                const resp = await fetch(SHEETS_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({ ad: ad, tc: tc, uyruk: uyruk }),
+                    signal: ctrl.signal
+                });
+                clearTimeout(t);
+                const data = await resp.json();
+                return { ok: !!data.ok, mesaj: data.mesaj || "Bilinmeyen hata." };
+            } catch (e) {
+                return { ok: false, mesaj: "Kayıt sunucusuna ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyiniz." };
+            }
+        }
+
+        let gonderiliyor = false;
+        function sorgula() {
+            if (gonderiliyor) return;
+            gonderiliyor = true;
+            const btn = document.getElementById("searchBtn");
+            btn.disabled = true;
+            btn.textContent = "Kontrol ediliyor...";
+            sorgulaIc().finally(function() {
+                gonderiliyor = false;
+                btn.disabled = false;
+                btn.textContent = "Belgeyi Oluştur";
+            });
+        }
+
+        async function sorgulaIc() {
+            const input = normalizeName(document.getElementById("searchInput").value);
+            const uyruk = document.getElementById("uyrukSecim").value;
+            const errorMsg = document.getElementById("errorMsg");
+            const docWrapper = document.getElementById("document-wrapper");
+
+            if (!input) {
+                errorMsg.textContent = "Lütfen adınızı ve soyadınızı yazınız.";
+                errorMsg.style.display = "block";
+                docWrapper.style.display = "none";
+                return;
+            }
+
+            const yabanci = (uyruk === "YABANCI");
+            const kimlik1 = document.getElementById("tcInput1").value.trim();
+            const kimlik2 = document.getElementById("tcInput2").value.trim();
+            const kimlikGecerli = yabanci ? /^[0-9]{11}$/.test(kimlik1) : isValidTC(kimlik1);
+
+            if (!kimlikGecerli) {
+                errorMsg.textContent = yabanci
+                    ? "Lütfen 11 haneli Geçici Kimlik Numaranızı giriniz."
+                    : "Lütfen geçerli 11 haneli T.C. Kimlik Numaranızı giriniz.";
+                errorMsg.style.display = "block";
+                docWrapper.style.display = "none";
+                return;
+            }
+            if (kimlik1 !== kimlik2) {
+                errorMsg.textContent = "Girdiğiniz kimlik numaraları birbiriyle uyuşmuyor! Lütfen kontrol ediniz.";
+                errorMsg.style.display = "block";
+                docWrapper.style.display = "none";
+                return;
+            }
+            const dogrulanmisTc = kimlik1;
+
+            const kisi = gorevliListesi.find(item => normalizeName(item.adSoyad) === input);
+
+            if (kisi) {
+                errorMsg.style.display = "none";
+                if (dogrulanmisTc) {
+                    const sonuc = await sheetsGonder(kisi.adSoyad, dogrulanmisTc, uyruk);
+                    if (!sonuc.ok) {
+                        errorMsg.textContent = sonuc.mesaj;
+                        errorMsg.style.display = "block";
+                        docWrapper.style.display = "none";
+                        return;
+                    }
+                }
+                saveRecord(kisi, !!dogrulanmisTc);
+
+                const s1Metin = formatSalonKonum(kisi.salon1, kisi.gorev1);
+                const s2Metin = formatSalonKonum(kisi.salon2, kisi.gorev2);
+
+                document.getElementById("outAdSoyad").textContent = kisi.adSoyad;
+                if (dogrulanmisTc) {
+                    document.getElementById("outTcNo").textContent = dogrulanmisTc;
+                    document.getElementById("outTcRow").style.display = "";
+                } else {
+                    document.getElementById("outTcRow").style.display = "none";
+                }
+
+                document.getElementById("gorev1Out").textContent = kisi.gorev1;
+                document.getElementById("gorev2Out").textContent = kisi.gorev2;
+                document.getElementById("salon1Out").textContent = s1Metin;
+                document.getElementById("salon2Out").textContent = s2Metin;
+
+                const kod = kisi.gorevKodu;
+                if (kod === "KB" || kod === "KÜ" || kod === "BY" || kod === "BYY") {
+                    document.getElementById("hazir1").textContent = "En geç 08:00";
+                    document.getElementById("hazir2").textContent = "En geç 12:00";
+                } else {
+                    document.getElementById("hazir1").textContent = "En geç 08:45";
+                    document.getElementById("hazir2").textContent = "En geç 12:45";
+                }
+
+                document.getElementById("cardKod").textContent = kisi.gorevKodu;
+                document.getElementById("cardAdSoyad").textContent = kisi.adSoyad;
+                document.getElementById("cardOturum1").textContent = kisi.gorev1 + " (" + s1Metin + ")";
+                document.getElementById("cardOturum2").textContent = kisi.gorev2 + " (" + s2Metin + ")";
+
+                docWrapper.style.display = "block";
+                docWrapper.scrollIntoView({ behavior: "smooth" });
+            } else {
+                errorMsg.textContent = "Listede bu isimde bir görevli bulunamadı. Lütfen yazım şeklini kontrol ediniz.";
+                errorMsg.style.display = "block";
+                docWrapper.style.display = "none";
+            }
+        }
+
+        document.getElementById("searchBtn").addEventListener("click", sorgula);
+        ["searchInput", "tcInput1", "tcInput2"].forEach(function(id) {
+            document.getElementById(id).addEventListener("keypress", function(e) {
+                if (e.key === "Enter") sorgula();
+            });
+        });
+
+        document.getElementById("openAdminBtn").addEventListener("click", function() {
+            document.getElementById("adminPassInput").value = "";
+            document.getElementById("adminPassError").style.display = "none";
+            document.getElementById("adminLoginBox").style.display = "block";
+            document.getElementById("adminPassInput").focus();
+        });
+
+        document.getElementById("cancelAdminPassBtn").addEventListener("click", function() {
+            document.getElementById("adminLoginBox").style.display = "none";
+        });
+
+        document.getElementById("confirmAdminPassBtn").addEventListener("click", function() {
+            const girilenSifre = document.getElementById("adminPassInput").value;
+            if (girilenSifre === YONETICI_SIFRESI) {
+                document.getElementById("adminLoginBox").style.display = "none";
+                renderAdminTable();
+                document.getElementById("adminPanel").style.display = "block";
+                document.getElementById("adminPanel").scrollIntoView({ behavior: "smooth" });
+            } else {
+                document.getElementById("adminPassError").style.display = "block";
+            }
+        });
+
+        document.getElementById("adminPassInput").addEventListener("keypress", function(e) {
+            if (e.key === "Enter") document.getElementById("confirmAdminPassBtn").click();
+        });
+
+        document.getElementById("closeAdminBtn").addEventListener("click", function() {
+            document.getElementById("adminPanel").style.display = "none";
+        });
+
+        ["tab1", "tab2"].forEach(function(id) {
+            document.getElementById(id).addEventListener("click", function() {
+                aktifOturum = parseInt(this.getAttribute("data-oturum"), 10);
+                renderAdminTable();
+            });
+        });
+
+        document.getElementById("clearRecordsBtn").addEventListener("click", function() {
+            if (confirm("Bu cihazdaki sorgu durum kayıtları silinecek (Google E-Tablo'daki veriler etkilenmez). Emin misiniz?")) {
+                try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+                renderAdminTable();
+            }
+        });
+    </script>
+</body>
+</html>
